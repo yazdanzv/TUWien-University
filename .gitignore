@@ -75,6 +75,8 @@ temp/
 *.tmp
 *.temp
 *.log
+.ipynb_checkpoints/
+~$*
 
 # Generated data, experiment runs, and model artifacts
 **/data/generated/

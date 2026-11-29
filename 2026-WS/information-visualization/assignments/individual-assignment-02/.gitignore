@@ -1,1 +1,5 @@
 working/.deps/
+
+# Local report render previews and superseded layout copies.
+/output/tools/report-qa*/
+/output/tools/design-backup/

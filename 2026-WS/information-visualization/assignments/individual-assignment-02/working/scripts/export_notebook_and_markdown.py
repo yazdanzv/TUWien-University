@@ -7,8 +7,8 @@ from pathlib import Path
 from docx import Document
 
 
-ROOT = Path(__file__).resolve().parents[3]
-SOURCE = ROOT / "output/tools/scripts/build_assignment.py"
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "working/scripts/build_assignment.py"
 DOCX = ROOT / "output/report/individual-assignment-02.docx"
 NOTEBOOK = ROOT / "working/notebooks/individual-assignment-02-figures.ipynb"
 MARKDOWN = ROOT / "output/tools/individual-assignment-02.md"
@@ -47,7 +47,7 @@ candidates = (cwd, *cwd.parents,
               cwd / "2026-WS/information-visualization/assignments/individual-assignment-02",
               cwd / "assignments/individual-assignment-02")
 ROOT = next((p for p in candidates
-             if (p / "instructions/original-assignment-brief.docx").exists()), None)
+             if (p / "working/scripts/build_assignment.py").exists()), None)
 if ROOT is None:
     raise RuntimeError("Start Jupyter from individual-assignment-02, its subfolders, or University")
 DATA = ROOT.parent / "group-assignment-01/working/data/merged/co2_wdi_merged.csv"

@@ -25,6 +25,10 @@ been established. They are excluded from this repository and its Git history.
 Some local workflows therefore require files obtained through the relevant
 course platform or from the project team.
 
+The [repository audit](docs/repository-audit.md) records the redundancy scan,
+cleanup decisions, and validation. Keep temporary report previews and layout
+backups local; retain final deliverables and the sources needed to reproduce them.
+
 ## Working conventions
 
 - Open `~/University` as the Codex project when working across courses.

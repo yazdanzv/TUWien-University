@@ -20,7 +20,7 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 GROUP = ROOT.parent / "group-assignment-01"
 DATA = GROUP / "working/data/merged/co2_wdi_merged.csv"
 FIG = ROOT / "working/figures"
