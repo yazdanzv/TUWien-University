@@ -48,10 +48,17 @@ images, page numbers, references and citation destinations. Current report has
 11 pages; sketches occupy pages 7-9 and references page 11. QA evidence is local
 under `working/report-qa/` and excluded from the public repository.
 
-## Output policy
+## Earlier generated report and current final revision
 
-Keep only `output/report/group-assignment-02-proposal.docx` and matching PDF.
-Older generated versions and archives were removed on 4 December 2026 at the
-user's request. Do not add a version suffix or rename the report to final-report.
-Use Git for future published history. Editable sketches are in `working/sketches/`;
-rendered PNGs are in `output/sketches/`.
+The generated report pair at `output/report/group-assignment-02-proposal.docx`
+and matching PDF is now the preserved previous version. The supplied final PDF
+and its editable reconstruction are in `output/report/final/`, under the same
+proposal basename. The user explicitly requested preserving the previous pair.
+Do not overwrite it when importing the final PDF. Use `import_final_pdf.py` and
+the separate `working/final-artifact.md` contract for that revision.
+
+Older generated versions were removed during the earlier cleanup. The present
+instruction to preserve both report pairs takes precedence. Do not add a version
+suffix or rename files to final-report. Earlier editable sketches remain in
+`working/sketches/`; their PNGs are in `output/sketches/`. Final hand-drawn JPEGs
+extracted from the supplied PDF are in `output/sketches/final/`.

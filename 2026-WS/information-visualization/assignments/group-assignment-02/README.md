@@ -5,24 +5,28 @@ TU Wien, Winter Semester 2026/27.
 
 ## Report
 
-- [PDF proposal](output/report/group-assignment-02-proposal.pdf)
-- [Editable Word proposal](output/report/group-assignment-02-proposal.docx)
+- [Supplied final PDF](output/report/final/group-assignment-02-proposal.pdf)
+- [Matching editable Word document](output/report/final/group-assignment-02-proposal.docx)
 
-Only the current report is retained. The version suffix has been removed from
-the filenames; superseded reports, archived layouts, and old previews were deleted.
-Git provides history for subsequent published changes.
+The final PDF is retained exactly as supplied on 4 December 2026. Its text, tables,
+and new hand-drawn figures have been reconstructed in the editable DOCX. Review
+suggestions have not been silently applied to either file.
+
+At the user's request, the previous [PDF](output/report/group-assignment-02-proposal.pdf)
+and [DOCX](output/report/group-assignment-02-proposal.docx) are also preserved.
 
 ## Sketches
 
-| View | Preview | Editable source |
+| View | Supplied final sketch | Earlier digital source |
 | --- | --- | --- |
-| Growth overview | [PNG](output/sketches/01-growth-overview.png) | [SVG](working/sketches/01-growth-overview.svg) |
-| Compare peers | [PNG](output/sketches/02-compare-peers.png) | [SVG](working/sketches/02-compare-peers.svg) |
-| Emissions accounting | [PNG](output/sketches/03-emissions-accounting.png) | [SVG](working/sketches/03-emissions-accounting.svg) |
+| Growth overview | [JPEG](output/sketches/final/01-growth-overview.jpg) | [SVG](working/sketches/01-growth-overview.svg) |
+| Compare peers | [JPEG](output/sketches/final/02-compare-peers.jpg) | [SVG](working/sketches/02-compare-peers.svg) |
+| Emissions accounting | [JPEG](output/sketches/final/03-emissions-accounting.jpg) | [SVG](working/sketches/03-emissions-accounting.svg) |
 
-The wireframes use Country A and Country B as anonymized labels. Their curves
-reuse the preserved dataset; the examples are not random or synthetic data.
-Exact country readouts and long annotations are omitted to emphasize the design.
+The final hand-drawn sketches were extracted from the supplied PDF without
+changing their image payloads. They use Country A and Country B as anonymized
+labels. Earlier digital PNGs and SVGs remain available; their generators do not
+recreate the newly supplied hand-drawn images.
 
 ## Data and scope
 
@@ -39,7 +43,21 @@ calculation; no category column has been added to the source dataset.
 
 ## Rebuild
 
-Use the bundled Python runtime with `python-docx` and `lxml`, plus bundled Node.js
+Use the bundled Python runtime with `python-docx`, `lxml`, `pypdf`, and Pillow.
+To reconstruct the supplied final DOCX, run from this assignment directory:
+
+```sh
+"$PYTHON_BIN" working/scripts/import_final_pdf.py --pdf output/report/final/group-assignment-02-proposal.pdf
+```
+
+This import is specific to the reviewed PDF revision and verifies its checksum.
+It copies the earlier editable report's native structure, patches the supplied
+text changes, and embeds the three original JPEG payloads. Its contract is
+[working/final-artifact.md](working/final-artifact.md). Render and inspect the
+result before exporting a revised PDF. The supplied final PDF is not regenerated
+or overwritten by the import.
+
+To rebuild the earlier digital proposal, use bundled Node.js
 with `sharp`. Resolve runtime paths through Codex workspace dependencies and set
 `PYTHON_BIN`, `NODE_BIN`, `NODE_PATH`, and `DOCUMENTS_SKILL` accordingly. The supplied
 font configuration uses macOS handwriting fonts; other systems need equivalent
