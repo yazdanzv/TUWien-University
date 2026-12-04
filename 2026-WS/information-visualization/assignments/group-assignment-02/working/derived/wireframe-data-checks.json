@@ -1,0 +1,52 @@
+{
+  "source": "../group-assignment-01/working/data/merged/co2_wdi_merged.csv",
+  "source_sha256": "edd26830b1d73001a9c3403feafcf4662aae51fe2c827e86083ff27dee303af8",
+  "interval": [
+    2000,
+    2021
+  ],
+  "master_rows": 10874,
+  "growth_endpoint_economies": 193,
+  "growth_zoom_visible": 173,
+  "growth_zoom_outside": 20,
+  "growth_zoom_bounds": [
+    -100,
+    500,
+    -100,
+    300
+  ],
+  "peer_endpoint_economies": 190,
+  "accounting_endpoint_economies": 118,
+  "provisional_peer_bands": {
+    "income_relative": 0.2,
+    "urban_percentage_points": 10
+  },
+  "other_eligible_peers": [
+    "Barbados",
+    "Hungary",
+    "Mexico",
+    "Malaysia",
+    "Poland",
+    "Russian Federation"
+  ],
+  "country_changes": {
+    "Country A": {
+      "gdp_real_usd2015": 105.36847279778657,
+      "co2_mt": -32.835627949065994,
+      "co2_pc_wdi_t": -29.502318458362986,
+      "consumption_co2_mt": -32.2634095535672
+    },
+    "Country B": {
+      "gdp_real_usd2015": 113.76850703623114,
+      "co2_mt": 4.219270987627088,
+      "co2_pc_wdi_t": 7.8182351199982625,
+      "consumption_co2_mt": 6.818614583191662
+    }
+  },
+  "anonymized_display_mapping": {
+    "EST": "Country A",
+    "POL": "Country B"
+  },
+  "presentation": "Illustrative comparison with anonymized country labels. Exact readouts and explanatory notes removed; existing data coordinates retained. Values are not random or synthetic.",
+  "rendering": "SVG geometry is deterministic. Only frame outlines are perturbed. Data coordinates are exact."
+}

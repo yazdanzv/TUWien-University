@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1048" viewBox="0 0 1600 1048">
+<title>Information visualization proposal wireframe</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#687176" stroke-width="1.5"/></marker></defs>
+<rect width="1600" height="1048" fill="#fffdf8"/>
+<path d="M23.78526030990321 20.715185497040558 Q800.0 20.4 1575.1612882972759 23.027259944172798 L1576.279482678403 1023.2303841371512 Q800.0 1023.5 24.236696215731715 1021.9549900352557 Z" fill="#fffdf8" stroke="#343b3e" stroke-width="2" stroke-linejoin="round"/>
+<text x="58" y="76" font-family="Bradley Hand" font-size="35" fill="#343b3e" text-anchor="start" >Comparing Economic Growth and Carbon Emissions</text>
+<path d="M56.760439368159815 135.12167169500202 Q218.0 134.4 378.2562442275544 137.1514248408871 L377.91913939237276 182.79671000391602 Q218.0 185.5 57.14120333604404 185.17796364764092 Z" fill="#fffdf8" stroke="#687176" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="218.0" y="167.0" font-family="Chalkboard SE" font-size="23" fill="#343b3e" text-anchor="middle" >Growth overview</text>
+<path d="M390.8973086047051 134.75111393452974 Q552.0 134.4 711.0945241483674 136.30354449127037 L712.1482906452918 184.3549298349864 Q552.0 185.5 391.0317962559199 183.7381805849963 Z" fill="#fffdf8" stroke="#687176" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="552.0" y="167.0" font-family="Chalkboard SE" font-size="23" fill="#343b3e" text-anchor="middle" >Compare peers</text>
+<path d="M725.4646916634553 137.2965991998842 Q908.5 134.4 1091.3872049010017 135.26961025090364 L1090.932980787409 183.15015389401336 Q908.5 185.5 725.152518377774 183.12959374996834 Z" fill="#edf3f7" stroke="#286ba3" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="908.5" y="167.0" font-family="Chalkboard SE" font-size="23" fill="#343b3e" text-anchor="middle" >Emissions accounting</text>
+<line x1="58" y1="199" x2="1540" y2="199" stroke="#dce0dd" stroke-width="1.5" />
+<text x="58" y="226" font-family="Chalkboard SE" font-size="16" fill="#687176" text-anchor="start" >Comparison period</text>
+<path d="M56.7500914841226 237.598302670952 Q183.0 235.4 306.7828478774046 238.02835293556242 L308.6839229623198 281.08259224025466 Q183.0 282.5 57.3055054772975 280.79331114367926 Z" fill="#fffdf8" stroke="#343b3e" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="72" y="267" font-family="Chalkboard SE" font-size="21" fill="#343b3e" text-anchor="start" >2000  →  2021  ▾</text>
+<text x="333" y="226" font-family="Chalkboard SE" font-size="16" fill="#687176" text-anchor="start" >Region</text>
+<path d="M332.9621057989848 236.75889607958385 Q455.5 235.4 578.76569010243 237.67147709821958 L577.7820647738009 279.95070150223455 Q455.5 282.5 332.94403337124925 280.5129941665312 Z" fill="#fffdf8" stroke="#343b3e" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="347" y="267" font-family="Chalkboard SE" font-size="21" fill="#343b3e" text-anchor="start" >All regions  ▾</text>
+<text x="603" y="226" font-family="Chalkboard SE" font-size="16" fill="#687176" text-anchor="start" >Focus economy</text>
+<path d="M603.3267166198515 236.18702382922885 Q735.5 235.4 867.8572689975108 237.86150920529488 L867.3535001667228 282.0342133557953 Q735.5 282.5 603.5869633343016 279.9935554869989 Z" fill="#fffdf8" stroke="#343b3e" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="617" y="267" font-family="Chalkboard SE" font-size="21" fill="#343b3e" text-anchor="start" >Country A  ▾</text>
+<text x="895" y="226" font-family="Chalkboard SE" font-size="16" fill="#687176" text-anchor="start" >Compare countries (up to 4)</text>
+<path d="M895.4052512568933 236.55893585286728 Q962.5 235.4 1030.6436273341685 238.0068366302288 L1029.3277773830632 281.4449877289333 Q962.5 282.5 894.3638441930519 281.89249456112316 Z" fill="#fffdf8" stroke="#687176" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="962.5" y="266.0" font-family="Chalkboard SE" font-size="19" fill="#286ba3" text-anchor="middle" >Country A ×</text>
+<path d="M1045.7406703431539 236.93934895273097 Q1112.5 235.4 1179.4640682179183 237.2422693547346 L1179.277674787401 280.68898490687087 Q1112.5 282.5 1045.9397083856427 279.8415519139215 Z" fill="#fffdf8" stroke="#687176" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1112.5" y="266.0" font-family="Chalkboard SE" font-size="19" fill="#bd6b28" text-anchor="middle" >Country B ×</text>
+<path d="M1195.9178282835112 238.1198448780525 Q1272.5 235.4 1349.0561340811487 238.25633825610333 L1350.5057662320935 280.15573732557414 Q1272.5 282.5 1194.5862270475443 281.4269525019539 Z" fill="#fffdf8" stroke="#687176" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1272.5" y="266.0" font-family="Chalkboard SE" font-size="18" fill="#343b3e" text-anchor="middle" >+ Add country</text>
+<path d="M1410.2264803428175 236.30330033786927 Q1475.0 235.4 1539.6833055916074 236.03530175742213 L1539.1935358113753 280.80418296749593 Q1475.0 282.5 1409.178632162433 281.2540242456745 Z" fill="#fffdf8" stroke="#687176" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1475.0" y="266.0" font-family="Chalkboard SE" font-size="20" fill="#343b3e" text-anchor="middle" >Reset</text>
+<line x1="58" y1="300" x2="1540" y2="300" stroke="#dce0dd" stroke-width="1.5" />
+<text x="60" y="344" font-family="Bradley Hand" font-size="29" fill="#343b3e" text-anchor="start" >Does the decline hold under consumption accounting?</text>
+<text x="60" y="377" font-family="Chalkboard SE" font-size="20" fill="#286ba3" text-anchor="start" >Country A</text>
+<line x1="150" y1="905.0" x2="1015" y2="905.0" stroke="#dce0dd" stroke-width="1" />
+<text x="136" y="911.0" font-family="Chalkboard SE" font-size="17" fill="#687176" text-anchor="end" >0</text>
+<line x1="150" y1="729.0" x2="1015" y2="729.0" stroke="#dce0dd" stroke-width="1" />
+<text x="136" y="735.0" font-family="Chalkboard SE" font-size="17" fill="#687176" text-anchor="end" >10</text>
+<line x1="150" y1="553.0" x2="1015" y2="553.0" stroke="#dce0dd" stroke-width="1" />
+<text x="136" y="559.0" font-family="Chalkboard SE" font-size="17" fill="#687176" text-anchor="end" >20</text>
+<line x1="150.0" y1="905" x2="150.0" y2="911" stroke="#687176" stroke-width="1" />
+<text x="150.0" y="933" font-family="Chalkboard SE" font-size="17" fill="#687176" text-anchor="middle" >2000</text>
+<line x1="561.9047619047619" y1="905" x2="561.9047619047619" y2="911" stroke="#687176" stroke-width="1" />
+<text x="561.9047619047619" y="933" font-family="Chalkboard SE" font-size="17" fill="#687176" text-anchor="middle" >2010</text>
+<line x1="1015.0" y1="905" x2="1015.0" y2="911" stroke="#687176" stroke-width="1" />
+<text x="1015.0" y="933" font-family="Chalkboard SE" font-size="17" fill="#687176" text-anchor="middle" >2021</text>
+<line x1="150" y1="465" x2="150" y2="905" stroke="#343b3e" stroke-width="1.6" />
+<line x1="150" y1="905" x2="1015" y2="905" stroke="#343b3e" stroke-width="1.6" />
+<text x="65" y="695" font-family="Chalkboard SE" font-size="22" fill="#343b3e" text-anchor="middle" transform="rotate(-90 65 695)">Annual CO₂ (million tonnes)</text>
+<text x="582.5" y="967" font-family="Chalkboard SE" font-size="22" fill="#343b3e" text-anchor="middle" >Year</text>
+<path d="M150.000,632.710 L191.190,625.688 L232.381,634.699 L273.571,601.382 L314.762,600.133 L355.952,604.216 L397.143,615.691 L438.333,554.232 L479.524,591.456 L520.714,651.472 L561.905,571.216 L603.095,571.515 L644.286,592.406 L685.476,559.442 L726.667,574.402 L767.857,627.272 L809.048,598.179 L850.238,577.358 L891.429,591.702 L932.619,688.731 L973.810,743.115 L1015.000,722.118" fill="none" stroke="#286ba3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1015.000" cy="722.118" r="4" fill="#286ba3" stroke="#286ba3" stroke-width="2"/>
+<path d="M150.000,533.235 L191.190,564.968 L232.381,545.502 L273.571,528.325 L314.762,523.379 L355.952,548.336 L397.143,508.630 L438.333,514.773 L479.524,585.296 L520.714,652.194 L561.905,591.966 L603.095,545.696 L644.286,566.763 L685.476,594.078 L726.667,590.699 L767.857,603.459 L809.048,603.899 L850.238,603.248 L891.429,578.890 L932.619,636.512 L973.810,677.397 L1015.000,653.179" fill="none" stroke="#286ba3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="9 7"/>
+<circle cx="1015.000" cy="653.179" r="4" fill="#fffdf8" stroke="#286ba3" stroke-width="2"/>
+<line x1="1015.0" y1="465" x2="1015.0" y2="905" stroke="#687176" stroke-width="1"  stroke-dasharray="4 7"/>
+<line x1="150" y1="415" x2="193" y2="415" stroke="#286ba3" stroke-width="3" />
+<text x="205" y="422" font-family="Chalkboard SE" font-size="20" fill="#343b3e" text-anchor="start" >Territorial CO₂</text>
+<line x1="620" y1="415" x2="663" y2="415" stroke="#286ba3" stroke-width="3"  stroke-dasharray="9 7"/>
+<text x="675" y="422" font-family="Chalkboard SE" font-size="20" fill="#343b3e" text-anchor="start" >Consumption CO₂</text>
+<line x1="1150" y1="447" x2="1150" y2="983" stroke="#dce0dd" stroke-width="1.5" />
+<text x="1190" y="474" font-family="Bradley Hand" font-size="24" fill="#343b3e" text-anchor="start" >Focus country</text>
+<path d="M1191.2865650009794 496.3841801448041 Q1345.0 494.4 1500.8156764924472 495.14489241922297 L1501.0532381789988 540.4297405867208 Q1345.0 541.5 1189.898804287138 539.4498359009414 Z" fill="#fffdf8" stroke="#687176" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="1345.0" y="525.0" font-family="Chalkboard SE" font-size="20" fill="#343b3e" text-anchor="middle" >Country A  ▾</text>
+<rect x="1180" y="590" width="350" height="240" rx="3" fill="#edf3f7" stroke="#dce0dd" stroke-width="1.4"/>
+<text x="1200" y="630" font-family="Bradley Hand" font-size="24" fill="#343b3e" text-anchor="start" >Hover details</text>
+<text x="1200" y="683" font-family="Chalkboard SE" font-size="20" fill="#343b3e" text-anchor="start" >Territorial CO₂</text>
+<line x1="1450" y1="683" x2="1505" y2="683" stroke="#687176" stroke-width="1.3" />
+<text x="1200" y="737" font-family="Chalkboard SE" font-size="20" fill="#343b3e" text-anchor="start" >Consumption CO₂</text>
+<line x1="1450" y1="737" x2="1505" y2="737" stroke="#687176" stroke-width="1.3" />
+<text x="1200" y="791" font-family="Chalkboard SE" font-size="20" fill="#343b3e" text-anchor="start" >Net imported CO₂</text>
+<line x1="1450" y1="791" x2="1505" y2="791" stroke="#687176" stroke-width="1.3" />
+</svg>

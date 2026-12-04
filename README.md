@@ -5,7 +5,7 @@ The current semester is Winter Semester 2026/27 (`2026-WS`).
 
 ## Courses
 
-- Information Visualization
+- Information Visualization — [Group Assignment 02 proposal](2026-WS/information-visualization/assignments/group-assignment-02/README.md)
 - Visual Data Science
 - Machine Learning
 - Experiment Design & Experiment
@@ -20,14 +20,16 @@ Shared report templates, references, and study notes belong in `shared-resources
 
 This public repository contains the student's working files and selected outputs.
 Course lecture slides, assignment handouts, other students' individual work, and
-shared group submissions are kept locally because publication rights have not
-been established. They are excluded from this repository and its Git history.
+group material not selected for publication are kept locally. The current
+Information Visualization Group Assignment 02 proposal and sketches are included
+at the user's explicit request; other shared group submissions remain local.
+The local-only material is excluded from this repository and its Git history.
 Some local workflows therefore require files obtained through the relevant
 course platform or from the project team.
 
 The [repository audit](docs/repository-audit.md) records the redundancy scan,
-cleanup decisions, and validation. Keep temporary report previews and layout
-backups local; retain final deliverables and the sources needed to reproduce them.
+cleanup decisions, and validation. Keep temporary report previews out of Git;
+retain current deliverables and the sources needed to reproduce them.
 
 ## Working conventions
 

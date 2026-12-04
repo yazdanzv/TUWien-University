@@ -1,0 +1,13 @@
+# Original course material, supplied references, and local authoring notes.
+/2026W Group Assignment 2.docx
+/skeches-01.jpeg
+/sketches-02.jpeg
+/plan.md
+
+# Local rendering evidence and downloaded research reference.
+/working/report-qa/
+/working/references/
+
+# Keep only the current report in the published tree.
+/output/report/archive/
+/output/report/*-v[0-9][0-9].*
