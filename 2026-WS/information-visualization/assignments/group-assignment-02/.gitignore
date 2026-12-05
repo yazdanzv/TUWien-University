@@ -4,10 +4,15 @@
 /sketches-02.jpeg
 /plan.md
 
-# Local rendering evidence and downloaded research reference.
-/working/report-qa/
-/working/references/
+# Local authoring scripts, editable draft sketches, notes, and review evidence.
+/working/
 
-# Keep only the current report in the published tree.
+# Earlier digital sketch previews; final hand-drawn sketches remain published.
+/output/sketches/*.png
+
+# Superseded versioned exports and local archives.
 /output/report/archive/
 /output/report/*-v[0-9][0-9].*
+
+# macOS metadata.
+.DS_Store
