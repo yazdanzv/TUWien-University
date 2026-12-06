@@ -1,0 +1,248 @@
+[
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# Introduction to Semantic Systems Assignment 2 (2026W)\n\nThis is the SPARQL Notebook template for Assignment 2. Fill out the following cells according to the corresponding tasks. In case you want to add additional cells, please clearly mark them and their purpose.\nNow we will briefly explain how SPARQL notebooks work.\n\nYou can define endpoints in the sidebar (as defaults), or right in the sparql-cells using `#[endpoint=<source>]`.\n\nSome examples:\n- `# [endpoint=http://localhost:7200/repositories/ISS_AS2]` Connects to the local GraphDB repository `ISS_AS2`. Appending `?infer=<True|False>` to the url enables/disables GraphDB reasoning (relevant for Task 3)\n- `# [endpoint=https://dbpedia.org/sparql]` Connects to DBpedia",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# Task 1 Basic SPARQL on a didactic ontology (10 points)",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q1: The age of Actors at Film Release, when available, with the name of the performer (actor or actress) and the title of the movie.\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nJoin films to their credited performers through `mv:hasActor`, which covers actors and actresses in the supplied graph. Include performers with a known birth date and a known name. The result is a release-year age estimate because the graph records release years with no month or day.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nSELECT DISTINCT ?filmTitle ?performerName ?estimatedAge\nWHERE {\n  ?film a mv:Film ;\n        rdfs:label ?filmTitle ;\n        mv:releaseYear ?releaseYear ;\n        mv:hasActor ?performer .\n  ?performer mv:fullName ?performerName ;\n             mv:dateOfBirth ?birthDate .\n  BIND(?releaseYear - YEAR(?birthDate) AS ?estimatedAge)\n}\nORDER BY ?filmTitle ?performerName",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q2: __ASK__ Is There a Post-2010 Film with the Same Director and Writer and a Budget > 10M?\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nReuse one variable for the director and scriptwriter of the same film. Check whether at least one such film was released from 2011 onward and had a budget over 10 million.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nASK WHERE {\n  ?film a mv:Film ;\n        mv:hasDirector ?person ;\n        mv:hasScriptWriter ?person ;\n        mv:releaseYear ?releaseYear ;\n        mv:budget ?budget .\n  FILTER(?releaseYear > 2010 && ?budget > 10000000)\n}",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q3: __DESCRIBE__ Provide a description of all films for which a title (expressed via rdfs:label) is known, which participate in a prequel/sequel chain, meaning that they are connected by at least one such relationship and for which a duration value is available.\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nFind films with a title and duration that touch a prequel or sequel link. A film can appear at either end of a stored link. Return the RDF description of each selected film.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nDESCRIBE ?film\nWHERE {\n  ?film a mv:Film ;\n        rdfs:label ?title ;\n        mv:duration ?duration .\n  ?film (mv:prequel|mv:sequel|^mv:prequel|^mv:sequel) ?otherFilm .\n  ?otherFilm a mv:Film .\n  FILTER(?film != ?otherFilm)\n}",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q4: __CONSTRUCT__ Return people who worked together on ≥ 2 movies (You may use :Crew_Based Collaboration as a newly constructed property).\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nTreat directors, scriptwriters, composers, and cast members as credited collaborators. Group person pairs and count distinct shared films. Construct one RDF edge per unordered pair with at least two films in common.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nCONSTRUCT {\n  ?personA mv:Crew_Based_Collaboration ?personB .\n}\nWHERE {\n  {\n    SELECT ?personA ?personB\n    WHERE {\n      ?film a mv:Film ;\n            (mv:hasDirector|mv:hasScriptWriter|mv:hasComposer|mv:hasActor) ?personA, ?personB .\n      FILTER(STR(?personA) < STR(?personB))\n    }\n    GROUP BY ?personA ?personB\n    HAVING (COUNT(DISTINCT ?film) >= 2)\n  }\n}",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q5: __CONSTRUCT__ Return the films connected by a Prequel/Sequel Chain (You may use : Franchise_Detection as a newly constructed property).\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nFollow one or more prequel or sequel links in either direction. Construct one franchise edge for each unordered pair of distinct films connected by a chain. The path can connect films through intermediate installments.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nCONSTRUCT {\n  ?film mv:Franchise_Detection ?otherFilm .\n}\nWHERE {\n  ?film a mv:Film .\n  ?otherFilm a mv:Film .\n  ?film (mv:prequel|mv:sequel|^mv:prequel|^mv:sequel)+ ?otherFilm .\n  FILTER(STR(?film) < STR(?otherFilm))\n}",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q6: __FILTER__ Return  all the people who directed a movie who collaborate with the same composer in more than one movie and fewer than 5 movies.\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nCount the distinct films shared by each director–composer pair, then use `FILTER` on the grouped count to keep pairs with two, three, or four films. Show the composer and film count alongside the director.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nSELECT ?director ?composer ?filmCount\nWHERE {\n  {\n    SELECT ?director ?composer (COUNT(DISTINCT ?film) AS ?filmCount)\n    WHERE {\n      ?film a mv:Film ;\n            mv:hasDirector ?director ;\n            mv:hasComposer ?composer .\n    }\n    GROUP BY ?director ?composer\n  }\n  FILTER(?filmCount > 1 && ?filmCount < 5)\n}\nORDER BY DESC(?filmCount) ?director ?composer",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q7: __GROUP__ Tell how many actors and actresses a movie has together.\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nGroup by film and count distinct credited cast members across all genders. An optional cast match allows a film with no cast statements to appear with a count of zero.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nSELECT ?film ?title (COUNT(DISTINCT ?performer) AS ?castCount)\nWHERE {\n  ?film a mv:Film ;\n        rdfs:label ?title .\n  OPTIONAL { ?film mv:hasActor ?performer . }\n}\nGROUP BY ?film ?title\nORDER BY LCASE(STR(?title)) ?film",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q8: __ORDER__ Return movies that are either a prequel or a sequel of something filmed, ordered alphabetically by title.\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nFind films explicitly described as a prequel or sequel of another recorded film. Use `DISTINCT` for repeated matches and sort the film titles alphabetically, ignoring capitalization.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nSELECT DISTINCT ?film ?title\nWHERE {\n  ?film a mv:Film ;\n        rdfs:label ?title ;\n        (mv:prequel|mv:sequel) ?otherFilm .\n  ?otherFilm a mv:Film .\n  FILTER(?film != ?otherFilm)\n}\nORDER BY LCASE(STR(?title)) ?film",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q9: __UNION__ List each film together with people who were either a Director OR a performer (actor or actress) on that film.\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nUse `UNION` to combine the director and performer matches for each film. Return each film–person pair once, including people who held both roles.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nSELECT DISTINCT ?film ?title ?person\nWHERE {\n  ?film a mv:Film ;\n        rdfs:label ?title .\n  { ?film mv:hasDirector ?person . }\n  UNION\n  { ?film mv:hasActor ?person . }\n}\nORDER BY ?title ?person",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q10: List each film together with people who were both Director AND ScriptWriter on that film.\n\n\nWrite down all triples you've added to the repository that affect the output:\n\nThis query uses the supplied film data.\n\n**Approach**\n\nMatch the same person through both `mv:hasDirector` and `mv:hasScriptWriter` on an individual film. Each result identifies a person credited in both roles for that film.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2]\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX mv: <http://semantics.id/ns/example/film#>\n\nSELECT DISTINCT ?film ?title ?person\nWHERE {\n  ?film a mv:Film ;\n        rdfs:label ?title ;\n        mv:hasDirector ?person ;\n        mv:hasScriptWriter ?person .\n}\nORDER BY ?title ?person",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# Task 2: Querying knowledge graphs on the web (7.5 points)",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q11: Find all directors who directed at least two movies.\n\n### Explanation\n\nStart with instances of `dbo:Film` and use the mapped `dbo:director` property to reach director resources. Group by director and keep groups of at least two distinct films. Both pages use the same ordering, with the director URI as the tie-breaker. DBpedia limits responses to 10,000 rows, so use both pages.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=https://dbpedia.org/sparql]\n\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbr: <http://dbpedia.org/resource/>\n\nSELECT ?director (COUNT(DISTINCT ?film) AS ?filmCount)\nWHERE {\n  ?film a dbo:Film ;\n        dbo:director ?director .\n  FILTER(ISIRI(?director))\n}\nGROUP BY ?director\nHAVING (COUNT(DISTINCT ?film) >= 2)\nORDER BY DESC(?filmCount) STR(?director)\nLIMIT 9000",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "**Q11 continued**\n\nThe next cell starts after the first 9,000 directors.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=https://dbpedia.org/sparql]\n\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbr: <http://dbpedia.org/resource/>\n\nSELECT ?director (COUNT(DISTINCT ?film) AS ?filmCount)\nWHERE {\n  ?film a dbo:Film ;\n        dbo:director ?director .\n  FILTER(ISIRI(?director))\n}\nGROUP BY ?director\nHAVING (COUNT(DISTINCT ?film) >= 2)\nORDER BY DESC(?filmCount) STR(?director)\nLIMIT 9000\nOFFSET 9000",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q12: ASK Is there a director who also wrote the sound tracks of at least one movie he directed?\n\n### Explanation\n\nUse `dbo:director` for the directing credit and `dbo:musicComposer` for the soundtrack composition credit. Reuse the same person variable on both properties in an `ASK` query.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=https://dbpedia.org/sparql]\n\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbr: <http://dbpedia.org/resource/>\n\nASK WHERE {\n  ?film a dbo:Film ;\n        dbo:director ?person ;\n        dbo:musicComposer ?person .\n  FILTER(ISIRI(?person))\n}",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Q13: Count all the pairs of actors who acted together in at least two movies after 2010. The result of the query should be the total number.\n\n### Explanation:\n\nUse the mapped release date and the raw film infobox release fields because the mapped property covers fewer films. Keep dates and four-digit year values, and use the earliest recorded year to decide whether the film was released after 2010. Use `dbo:starring` to find unordered cast pairs, filter duplicates and self-pairs, and count only pairs sharing at least two distinct films. This counts matches available in DBpedia's cast data and the selected fields with usable release dates or years.",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=https://dbpedia.org/sparql]\nPREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX dbo: <http://dbpedia.org/ontology/>\nPREFIX dbr: <http://dbpedia.org/resource/>\n\nPREFIX dbp: <http://dbpedia.org/property/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nSELECT (COUNT(*) AS ?pairCount)\nWHERE {\n  {\n    SELECT ?actorA ?actorB\n    WHERE {\n      {\n        SELECT ?film\n        WHERE {\n          ?film a dbo:Film ;\n                (dbo:releaseDate|dbp:released|dbp:releaseDate) ?releaseValue .\n          FILTER(DATATYPE(?releaseValue) IN (xsd:date, xsd:dateTime, xsd:gYear, xsd:integer))\n          FILTER(REGEX(STR(?releaseValue), \"^[0-9]{4}($|-)\"))\n          BIND(xsd:integer(SUBSTR(STR(?releaseValue), 1, 4)) AS ?releaseYear)\n        }\n        GROUP BY ?film\n        HAVING (MIN(?releaseYear) > 2010)\n      }\n      ?film dbo:starring ?actorA, ?actorB .\n      FILTER(ISIRI(?actorA) && ISIRI(?actorB) && STR(?actorA) < STR(?actorB))\n    }\n    GROUP BY ?actorA ?actorB\n    HAVING (COUNT(DISTINCT ?film) >= 2)\n  }\n}",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "# Task 3: Querying with/without inference (7.5 points)\n\nImport `task-3-axioms.ttl` into `ISS_AS2` alongside `film.ttl` before running Q14–Q16. The three schema triples are listed with their questions. Each pair of code cells runs the same query against the two inference settings.\n\n```turtle\n@prefix mv: <http://semantics.id/ns/example/film#> .\n@prefix a2: <urn:iss-as2:> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n```",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Query Q14:\n\n### Explanation\n\nWhich films are classified as scored films? The RDFS domain rule infers `?film a a2:ScoredFilm` from any existing `?film mv:hasComposer ?composer` triple. The query looks for that inferred type.\n\n**Added triple**\n\n```turtle\nmv:hasComposer rdfs:domain a2:ScoredFilm .\n```",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2?infer=False]\n\nPREFIX a2: <urn:iss-as2:>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?film ?title\nWHERE {\n  ?film a a2:ScoredFilm ;\n        rdfs:label ?title .\n}\nORDER BY ?title ?film",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2?infer=True]\n\nPREFIX a2: <urn:iss-as2:>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?film ?title\nWHERE {\n  ?film a a2:ScoredFilm ;\n        rdfs:label ?title .\n}\nORDER BY ?title ?film",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Query Q15:\n\n### Explanation\n\nWhich people have a writing credit on which films? RDFS subproperty entailment copies the existing scriptwriter relation to the broader writing-credit relation.\n\n**Added triple**\n\n```turtle\nmv:hasScriptWriter rdfs:subPropertyOf a2:hasWritingCredit .\n```",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2?infer=False]\n\nPREFIX a2: <urn:iss-as2:>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?film ?title ?writer\nWHERE {\n  ?film a2:hasWritingCredit ?writer ;\n        rdfs:label ?title .\n}\nORDER BY ?title ?writer",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2?infer=True]\n\nPREFIX a2: <urn:iss-as2:>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?film ?title ?writer\nWHERE {\n  ?film a2:hasWritingCredit ?writer ;\n        rdfs:label ?title .\n}\nORDER BY ?title ?writer",
+    "metadata": {}
+  },
+  {
+    "kind": 1,
+    "language": "markdown",
+    "value": "> Query Q16:\n\n### Explanation\n\nWhich films did Christopher Nolan direct when we query from the person to the movie? OWL inverse-property entailment reverses the existing film-to-director links into director-to-film links.\n\n**Added triple**\n\n```turtle\nmv:hasDirector owl:inverseOf a2:directedFilm .\n```",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2?infer=False]\n\nPREFIX a2: <urn:iss-as2:>\nPREFIX dbr: <http://dbpedia.org/resource/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?film ?title\nWHERE {\n  dbr:Christopher_Nolan a2:directedFilm ?film .\n  ?film rdfs:label ?title .\n}\nORDER BY ?title ?film",
+    "metadata": {}
+  },
+  {
+    "kind": 2,
+    "language": "sparql",
+    "value": "# [endpoint=http://localhost:7200/repositories/ISS_AS2?infer=True]\n\nPREFIX a2: <urn:iss-as2:>\nPREFIX dbr: <http://dbpedia.org/resource/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?film ?title\nWHERE {\n  dbr:Christopher_Nolan a2:directedFilm ?film .\n  ?film rdfs:label ?title .\n}\nORDER BY ?title ?film",
+    "metadata": {}
+  }
+]

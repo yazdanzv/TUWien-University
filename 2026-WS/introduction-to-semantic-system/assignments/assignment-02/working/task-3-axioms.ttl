@@ -1,0 +1,12 @@
+# Schema additions used by Q14–Q16.
+@prefix mv: <http://semantics.id/ns/example/film#> .
+@prefix a2: <urn:iss-as2:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+# Q14
+mv:hasComposer rdfs:domain a2:ScoredFilm .
+# Q15
+mv:hasScriptWriter rdfs:subPropertyOf a2:hasWritingCredit .
+# Q16
+mv:hasDirector owl:inverseOf a2:directedFilm .
