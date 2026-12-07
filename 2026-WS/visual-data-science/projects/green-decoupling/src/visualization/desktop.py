@@ -141,7 +141,10 @@ def check_desktop_interaction(window, report_path):
                  "2024 consumption observations remain unavailable")
         evaluate("document.getElementById('export-csv').click()")
         wait_for("document.getElementById('export-status').textContent.includes('.csv')", "CSV export")
-        for width, height in [(800, 600), (1380, 900)]:
+        available = evaluate("({width: screen.availWidth, height: screen.availHeight})")
+        sizes = [(800, 600),
+                 (max(800, min(1380, available["width"])), max(600, min(900, available["height"])))]
+        for width, height in sizes:
             window.resize(width, height)
             wait_for(f"Math.abs(innerWidth - {width}) < 20", "window resize applied")
             check_layout(f"footprints at {width}x{height}", 3)
@@ -151,7 +154,7 @@ def check_desktop_interaction(window, report_path):
                  "reset restores default view and country")
         evaluate("document.querySelector('[data-chart=world-map]').click()")
         wait_for("document.getElementById('export-status').textContent.includes('.png')", "map PNG export")
-        for width, height in [(800, 600), (1380, 900)]:
+        for width, height in sizes:
             window.resize(width, height)
             wait_for(f"Math.abs(innerWidth - {width}) < 20", "window resize applied")
             check_layout(f"growth at {width}x{height}", 6)
