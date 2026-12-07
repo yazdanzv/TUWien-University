@@ -32,15 +32,40 @@ The macOS build is ad hoc signed and has no Apple notarization. If macOS blocks
 the first launch, use **System Settings → Privacy & Security → Open Anyway**
 after verifying you downloaded it from this repository's release.
 
+## Watch the dashboard
+
+The captioned walkthrough compares the United Kingdom, Sweden, and Germany.
+It shows how to select countries, change the analysis period, read both tabs,
+and export the selected data or a chart.
+
+- [Full dashboard walkthrough (1:08, MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-walkthrough.mp4)
+- [Growth & transitions clip (0:34, MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-growth-and-transitions.mp4)
+- [Footprints & trade clip (0:34, MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-footprints-and-trade.mp4)
+
 ## Dashboard screenshots
 
-The screenshots show the United Kingdom compared with Sweden and Germany over
-1990–2021.
+### Growth & transitions
 
-![Growth and transitions dashboard with the world map, growth scatterplot, and indexed trends](docs/screenshots/growth-overview.png)
+The map and scatterplot show countries where GDP rose while territorial CO₂
+fell. The indexed trends compare each selected country against its own
+start-year baseline.
 
-- [Energy and economic structure](docs/screenshots/energy-and-structure.png)
-- [Footprints and trade](docs/screenshots/footprints-and-trade.png)
+![Growth and transitions showing the world map, growth scatterplot, and indexed trends for the UK, Sweden, and Germany](docs/screenshots/growth-overview.png)
+
+[View the carbon-intensity ranking and structural and fuel trends](docs/screenshots/energy-and-structure.png).
+
+### Footprints & trade
+
+The paired chart compares territorial and consumption-based CO₂ in the selected
+end year. The line chart shows their difference for each selected country
+over time.
+
+![Footprints and trade tab showing paired emissions, net imported CO₂ trends, and trade openness](docs/screenshots/footprints-and-trade.png)
+
+The lower scatterplot lets you switch either axis. Here it compares population
+density with renewable energy share in 2021.
+
+![Trade, energy and demographics scatterplot with population density on the horizontal axis and renewable energy share on the vertical axis](docs/screenshots/trade-renewables.png)
 
 ## Run from source on macOS
 
@@ -62,6 +87,10 @@ start the app after setup, run the following from the same folder.
 The launcher opens its own macOS window and stops when the window closes. The
 CSV and map geometry ship in this folder. The app serves them locally. Keeping
 the Python environment in the parent directory keeps it out of the source ZIP.
+
+For a browser preview from the same folder, run
+`../.green-decoupling-venv/bin/python -B -m src.visualization.app --port 8050`
+and open [the local dashboard](http://127.0.0.1:8050).
 
 ## Data and methods
 
