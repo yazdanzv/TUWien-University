@@ -38,11 +38,34 @@ The captioned walkthrough compares the United Kingdom, Sweden, and Germany.
 It shows how to select countries, change the analysis period, read both tabs,
 and export the selected data or a chart.
 
+Choose a video to play it inline.
+
+<details name="dashboard-videos" open>
+<summary>Full dashboard walkthrough (1:08)</summary>
+
 https://github.com/user-attachments/assets/6d8b9d24-23d8-4cdb-8cdd-39349a596064
 
-- [Download the full walkthrough (1:08, MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-walkthrough.mp4)
-- [Growth & transitions clip (0:34, MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-growth-and-transitions.mp4)
-- [Footprints & trade clip (0:34, MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-footprints-and-trade.mp4)
+[Download the full walkthrough (MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-walkthrough.mp4)
+
+</details>
+
+<details name="dashboard-videos">
+<summary>Growth &amp; transitions (0:34)</summary>
+
+https://github.com/user-attachments/assets/9e1af0e1-55e5-43a5-bc55-06acec5bcabb
+
+[Download Growth & transitions (MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-growth-and-transitions.mp4)
+
+</details>
+
+<details name="dashboard-videos">
+<summary>Footprints &amp; trade (0:34)</summary>
+
+https://github.com/user-attachments/assets/48dee19f-6d0b-45ea-b068-a0318ccd6def
+
+[Download Footprints & trade (MP4)](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-footprints-and-trade.mp4)
+
+</details>
 
 ## Dashboard screenshots
 
