@@ -1,6 +1,7 @@
 """Build Green Decoupling on the current macOS or Windows host."""
 
 import os
+import shutil
 import subprocess
 import sys
 from urllib.request import urlretrieve
@@ -14,7 +15,8 @@ def prepare_webview2_bootstrapper(root):
     urlretrieve("https://go.microsoft.com/fwlink/p/?LinkId=2124703", installer)
     subprocess.run(
         [
-            "powershell", "-NoProfile", "-NonInteractive", "-Command",
+            shutil.which("pwsh") or "powershell", "-NoProfile", "-NonInteractive", "-Command",
+            "$ErrorActionPreference = 'Stop'; "
             "$signature = Get-AuthenticodeSignature -LiteralPath $env:GREEN_WEBVIEW2_INSTALLER; "
             "if ($signature.Status -ne 'Valid' -or "
             "$signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation') { exit 1 }",
