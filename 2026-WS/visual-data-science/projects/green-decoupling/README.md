@@ -17,6 +17,21 @@ coincided with changes in renewables, fuel use, and economic structure.
 Both views share the same country and year controls. The default period is
 1990–2021.
 
+## Download the app
+
+<a href="https://github.com/yazdanzv/TUWien-University/releases/tag/green-decoupling-v1.0.0">
+  <img src="config/icons/green-decoupling.svg" width="72" height="72" alt="Green Decoupling app icon">
+</a>
+
+| Platform | Download | Open |
+| --- | --- | --- |
+| 🍎 macOS · Apple Silicon | [Download macOS ZIP](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-macOS-Apple-Silicon.zip) | Unzip and open `GreenDecoupling.app`. |
+| 🪟 Windows · x64 | [Download Windows EXE](https://github.com/yazdanzv/TUWien-University/releases/download/green-decoupling-v1.0.0/GreenDecoupling-windows-x64.exe) | Run the executable. If WebView2 is missing, the app installs it on first launch using an internet connection. |
+
+The macOS build is ad hoc signed and has no Apple notarization. If macOS blocks
+the first launch, use **System Settings → Privacy & Security → Open Anyway**
+after verifying you downloaded it from this repository's release.
+
 ## Dashboard screenshots
 
 The screenshots show the United Kingdom compared with Sweden and Germany over
@@ -27,7 +42,7 @@ The screenshots show the United Kingdom compared with Sweden and Germany over
 - [Energy and economic structure](docs/screenshots/energy-and-structure.png)
 - [Footprints and trade](docs/screenshots/footprints-and-trade.png)
 
-## Run on macOS
+## Run from source on macOS
 
 Open Terminal in the extracted `green-decoupling` folder. Use Python 3.12.
 The tested Apple Silicon setup uses the pinned dependency file below.
@@ -75,15 +90,16 @@ The comparison describes observed changes and accounting differences.
 | `config/` | Apple Silicon dependency lock and desktop build script |
 | `tests/` | Data and dashboard checks |
 
-## Review and release
+## Test and build
 
-This folder is the source version for group review. Zip the `green-decoupling`
-folder itself. Run the tests from inside the folder after setting up the
-environment.
+Run the tests from the project folder after setting up the Python environment.
 
 ```sh
 ../.green-decoupling-venv/bin/python -B -m unittest discover -s tests -v
 ../.green-decoupling-venv/bin/python -B src/visualization/desktop.py --smoke-report ../green-decoupling-macos-smoke.json
 ```
 
-Executable packaging and release verification follow group review.
+Run `python config/build_desktop.py` in the project environment on the target
+operating system. PyInstaller writes the macOS app or Windows executable to
+`dist/`. The GitHub Actions Windows build also runs the desktop smoke test on
+the packaged executable.
