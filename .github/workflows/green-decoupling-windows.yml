@@ -27,15 +27,33 @@ jobs:
       - name: Check packaged dashboard
         shell: pwsh
         run: |
+          $runtimeId = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $keys = @(
+            "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$runtimeId"
+            "HKCU:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$runtimeId"
+          )
+          $runtime = Get-ItemProperty -Path $keys -Name pv -ErrorAction SilentlyContinue
+          if (-not ($runtime | Where-Object { $_.pv -and $_.pv -ne '0.0.0.0' })) {
+            $installer = Start-Process -FilePath (Resolve-Path build/MicrosoftEdgeWebView2Setup.exe) -ArgumentList '/silent', '/install' -PassThru
+            if (-not $installer.WaitForExit(120000)) { throw "WebView2 setup timed out on the runner." }
+            $runtime = Get-ItemProperty -Path $keys -Name pv -ErrorAction SilentlyContinue
+            if (-not ($runtime | Where-Object { $_.pv -and $_.pv -ne '0.0.0.0' })) {
+              throw "WebView2 setup did not register a runtime. Exit code $($installer.ExitCode)."
+            }
+          }
+          Write-Host "WebView2 runtime version: $($runtime.pv)"
           $smokeDir = Join-Path $env:RUNNER_TEMP green-decoupling-smoke
           New-Item -ItemType Directory -Force $smokeDir | Out-Null
+          $env:GREEN_DECOUPLING_STARTUP_LOG = Join-Path $smokeDir startup.log
           $report = Join-Path $smokeDir smoke.json
           $app = Start-Process -FilePath (Resolve-Path dist/GreenDecoupling.exe) -ArgumentList @('--smoke-report', ('"' + $report + '"')) -PassThru
-          if (-not $app.WaitForExit(180000)) {
+          $finished = $app.WaitForExit(100000)
+          if (Test-Path $env:GREEN_DECOUPLING_STARTUP_LOG) { Get-Content $env:GREEN_DECOUPLING_STARTUP_LOG -Tail 45 }
+          if (Test-Path $report) { Get-Content $report }
+          if (-not $finished) {
             Stop-Process -Id $app.Id -Force
             throw "Desktop smoke test timed out."
           }
-          if (Test-Path $report) { Get-Content $report }
           if ($app.ExitCode -ne 0 -or -not (Test-Path $report)) {
             throw "Desktop smoke test failed with exit code $($app.ExitCode)."
           }

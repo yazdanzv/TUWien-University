@@ -3,12 +3,18 @@
 import argparse
 import base64
 import json
+import os
 import subprocess
 import sys
 import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
+
+# PyInstaller windowed builds have no standard streams on Windows.
+startup_log = os.environ.get("GREEN_DECOUPLING_STARTUP_LOG")
+if startup_log:
+    sys.stdout = sys.stderr = open(startup_log, "w", encoding="utf-8", buffering=1)
 
 # Direct execution and frozen builds use the same package imports.
 if not getattr(sys, "frozen", False):
@@ -161,13 +167,16 @@ def check_desktop_interaction(window, report_path):
     except Exception as error:
         report["error"] = str(error)
         report["layout_checks"] = layouts
-        report["geometry"] = evaluate("""({viewport:innerWidth, page:document.documentElement.scrollWidth,
-            text:document.body.innerText.slice(0,1200),
-            plots:[...document.querySelectorAll('.plot')].map(p=>({
-                id:p.id, host:p.getBoundingClientRect().toJSON(),
-                drawing:p.querySelector('.svg-container')?.getBoundingClientRect().toJSON(),
-                section:p.closest('.chart-section').getBoundingClientRect().toJSON()
-            }))})""")
+        if window.events.loaded.is_set():
+            try:
+                report["geometry"] = evaluate("""({viewport:innerWidth, page:document.documentElement.scrollWidth,
+                    plots:[...document.querySelectorAll('.plot')].map(p=>({
+                        id:p.id, host:p.getBoundingClientRect().toJSON(),
+                        drawing:p.querySelector('.svg-container')?.getBoundingClientRect().toJSON(),
+                        section:p.closest('.chart-section').getBoundingClientRect().toJSON()
+                    }))})""")
+            except Exception:
+                pass
     finally:
         destination = Path(report_path)
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -204,12 +213,13 @@ def ensure_webview2():
 
 def main():
     if sys.platform == "win32" and getattr(sys, "frozen", False) and not ensure_webview2():
-        from ctypes import windll
+        message = "Microsoft Edge WebView2 could not be installed. Connect to the internet and try again."
+        if startup_log:
+            print(message)
+        else:
+            from ctypes import windll
 
-        windll.user32.MessageBoxW(
-            None, "Microsoft Edge WebView2 could not be installed. Connect to the internet and try again.",
-            "Green Decoupling", 0x10,
-        )
+            windll.user32.MessageBoxW(None, message, "Green Decoupling", 0x10)
         return 1
 
     import webview
@@ -236,4 +246,13 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        exit_code = main()
+    except Exception:
+        if not startup_log:
+            raise
+        import traceback
+
+        traceback.print_exc()
+        exit_code = 1
+    raise SystemExit(exit_code)
