@@ -1,0 +1,47 @@
+name: Build Green Decoupling for Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    defaults:
+      run:
+        working-directory: 2026-WS/visual-data-science/projects/green-decoupling
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run tests
+        run: python -B -m unittest discover -s tests -q
+      - name: Build Windows executable
+        run: python -B config/build_desktop.py
+      - name: Check packaged dashboard
+        shell: pwsh
+        run: |
+          $smokeDir = Join-Path $env:RUNNER_TEMP green-decoupling-smoke
+          New-Item -ItemType Directory -Force $smokeDir | Out-Null
+          $report = Join-Path $smokeDir smoke.json
+          $app = Start-Process -FilePath (Resolve-Path dist/GreenDecoupling.exe) -ArgumentList @('--smoke-report', ('"' + $report + '"')) -PassThru
+          if (-not $app.WaitForExit(180000)) {
+            Stop-Process -Id $app.Id -Force
+            throw "Desktop smoke test timed out."
+          }
+          if (Test-Path $report) { Get-Content $report }
+          if ($app.ExitCode -ne 0 -or -not (Test-Path $report)) {
+            throw "Desktop smoke test failed with exit code $($app.ExitCode)."
+          }
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: GreenDecoupling-windows-x64
+          path: 2026-WS/visual-data-science/projects/green-decoupling/dist/GreenDecoupling.exe
+          if-no-files-found: error

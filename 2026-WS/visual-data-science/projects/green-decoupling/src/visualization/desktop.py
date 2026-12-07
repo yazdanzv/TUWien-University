@@ -3,6 +3,7 @@
 import argparse
 import base64
 import json
+import subprocess
 import sys
 import threading
 import time
@@ -174,7 +175,43 @@ def check_desktop_interaction(window, report_path):
         window.destroy()
 
 
+def webview2_installed():
+    import winreg
+
+    key = r"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+    for hive, view in (
+        (winreg.HKEY_CURRENT_USER, 0),
+        (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_32KEY),
+        (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_64KEY),
+    ):
+        try:
+            with winreg.OpenKey(hive, key, access=winreg.KEY_READ | view) as runtime:
+                version, _ = winreg.QueryValueEx(runtime, "pv")
+        except OSError:
+            continue
+        if version and version != "0.0.0.0":
+            return True
+    return False
+
+
+def ensure_webview2():
+    if webview2_installed():
+        return True
+    installer = Path(sys._MEIPASS) / "runtime" / "MicrosoftEdgeWebView2Setup.exe"
+    subprocess.run([str(installer), "/silent", "/install"], check=False)
+    return webview2_installed()
+
+
 def main():
+    if sys.platform == "win32" and getattr(sys, "frozen", False) and not ensure_webview2():
+        from ctypes import windll
+
+        windll.user32.MessageBoxW(
+            None, "Microsoft Edge WebView2 could not be installed. Connect to the internet and try again.",
+            "Green Decoupling", 0x10,
+        )
+        return 1
+
     import webview
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke-report", type=Path, help="Check UI/callbacks/exports, write JSON and exit")
