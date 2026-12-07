@@ -1,4 +1,4 @@
-"""Build the local dashboard preview on macOS or Windows (legacy command name)."""
+"""Build a desktop preview on the current macOS or Windows host."""
 
 import os
 import subprocess
@@ -19,7 +19,7 @@ def main():
         "--collect-data", "dash", "--collect-data", "plotly",
         "--copy-metadata", "dash", "--copy-metadata", "plotly",
         "--paths", str(root),
-        "--add-data", f"{root / 'data' / 'processed'}{os.pathsep}data/processed",
+        "--add-data", f"{root / 'data' / 'green_growth_merged.csv'}{os.pathsep}data",
         "--add-data", f"{root / 'src' / 'visualization' / 'assets'}{os.pathsep}src/visualization/assets",
     ]
     if sys.platform == "darwin":

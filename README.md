@@ -6,7 +6,7 @@ The current semester is Winter Semester 2026/27 (`2026-WS`).
 ## Courses
 
 - Information Visualization — [Group Assignment 02 proposal](2026-WS/information-visualization/assignments/group-assignment-02/README.md)
-- Visual Data Science
+- Visual Data Science — [Green Decoupling dashboard](2026-WS/visual-data-science/projects/green-decoupling/README.md)
 - Machine Learning
 - Experiment Design & Experiment
 - Introduction to Semantic System

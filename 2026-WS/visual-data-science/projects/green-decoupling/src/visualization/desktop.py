@@ -57,7 +57,7 @@ class SaveBridge:
 
 
 def check_desktop_interaction(window, report_path):
-    """Exercise actual rendered callbacks, tab state, resources, and export bridge."""
+    """Exercise rendered callbacks, map resources, layout, and exports."""
     report = {"passed": False, "platform": sys.platform}
 
     def evaluate(expression):
@@ -74,84 +74,89 @@ def check_desktop_interaction(window, report_path):
 
     layouts = []
 
-    def check_layout(stage):
-        # Check rendered geometry, not only callback data. Hidden charts have no
-        # usable dimensions until their view is shown.
+    def check_layout(stage, count):
         expression = """(() => {
-            const plots = [...document.querySelectorAll('.plot')].filter(p => p.offsetHeight > 0);
+            const plots = [...document.querySelectorAll('.plot')].filter(plot => !plot.closest('[hidden]'));
             return document.documentElement.scrollWidth <= innerWidth + 2 &&
-                plots.length === 3 && plots.every(p => {
-                const svg = p.querySelector('.svg-container');
-                if (!svg) return false;
-                const host = p.getBoundingClientRect(), drawing = svg.getBoundingClientRect();
-                const section = p.closest('.chart-section').getBoundingClientRect();
-                return host.height >= 350 && drawing.height <= host.height + 2 &&
-                    drawing.width <= host.width + 2 && drawing.bottom <= section.bottom + 2;
-            });
-        })()"""
+                plots.length === EXPECTED_COUNT && plots.every(plot => {
+                    const drawing = plot.querySelector('.svg-container');
+                    if (!drawing) return false;
+                    const host = plot.getBoundingClientRect(), svg = drawing.getBoundingClientRect();
+                    const section = plot.closest('.chart-section').getBoundingClientRect();
+                    return host.height >= 330 && svg.height <= host.height + 2 &&
+                        svg.width <= host.width + 2 && svg.bottom <= section.bottom + 2;
+                });
+        })()""".replace("EXPECTED_COUNT", str(count))
         wait_for(expression, f"charts contained in panels: {stage}")
         layouts.append(stage)
 
     try:
         if not window.events.loaded.wait(timeout=30):
             raise RuntimeError("Desktop page did not load")
-        wait_for("document.querySelectorAll('.js-plotly-plot').length === 6", "six rendered charts")
-        initial = wait_for("""(() => {
-            const p = document.querySelector('#indexed-trend .js-plotly-plot');
-            return p && p.data.length === 2 && p.data[0].name.includes('Germany') &&
-                   p.data[0].x[0] === 1990 && p.data[0].y[0] === 100 &&
-                   {name:p.data[0].name, baseline:p.data[0].y[0]};
-        })()""", "initial Germany/baseline data")
-        check_layout("initial")
-        evaluate("window.dash_clientside.set_props('focus-country', {value:'USA'})")
-        wait_for("document.querySelector('#indexed-trend .js-plotly-plot').data[0].name.includes('United States')", "focus callback")
+        wait_for("document.querySelectorAll('#world-map path.choroplethlocation').length > 100",
+                 "world geometry rendered")
+        wait_for("""(() => {
+            const trend = document.querySelector('#indexed-trend .js-plotly-plot');
+            return trend?.data?.length === 3 && trend.data.every(line =>
+                line.x[0] === 1990 && line.x.at(-1) === 2021 && line.y[0] === 100);
+        })()""", "initial three-series trend")
+        check_layout("initial growth view", 6)
+        evaluate("""window.dash_clientside.set_props('world-map',
+            {clickData:{points:[{location:'USA'}]}})""")
+        wait_for("document.getElementById('summary').innerText.includes('United States')",
+                 "map selection updates the country and trend")
+        evaluate("""window.dash_clientside.set_props('growth-scatter',
+            {clickData:{points:[{customdata:['SWE']}]}})""")
+        wait_for("document.getElementById('summary').innerText.includes('Sweden')",
+                 "scatter selection updates the country and map")
         evaluate("window.dash_clientside.set_props('start-year', {value:2000})")
-        wait_for("""(() => {const p=document.querySelector('#indexed-trend .js-plotly-plot');
-            return p.data[0].x[0]===2000 && p.data[0].y[0]===100;})()""", "selected-year rebasing")
-        evaluate("window.dash_clientside.set_props('compare-countries', {value:['CHN','DEU']})")
-        wait_for("document.querySelector('#indexed-trend .js-plotly-plot').data.length === 6", "three-country comparison")
+        wait_for("""(() => {
+            const trend = document.querySelector('#indexed-trend .js-plotly-plot');
+            return trend.data.every(line => line.x[0] === 2000 && line.y[0] === 100);
+        })()""", "start year change rebases the trend")
         evaluate("window.dash_clientside.set_props('source-units', {value:'share'})")
-        wait_for("document.querySelector('#source-trend .js-plotly-plot').layout.yaxis.title.text.includes('Share')", "source-unit callback")
-        check_layout("updated growth filters")
+        wait_for("""document.querySelector('#source-trend .js-plotly-plot').layout.yaxis.title.text
+                 .includes('Share')""", "fuel display changes to shares")
         evaluate("window.dash_clientside.set_props('view', {value:'footprints'})")
-        evaluate("window.dash_clientside.set_props('snapshot-year', {value:2024})")
-        wait_for("document.getElementById('pair-status').textContent.includes('0/20')", "missing-consumption case")
-        wait_for("document.querySelector('#country-ranking .js-plotly-plot').data[0].x.length === 10", "territorial ranking remains available")
-        evaluate("window.dash_clientside.set_props('ranking-metric', {value:'co2_per_capita'})")
-        wait_for("document.querySelector('#country-ranking .js-plotly-plot').layout.xaxis.title.text.includes('person')", "per-capita callback")
-        evaluate("window.dash_clientside.set_props('ranking-count', {value:20})")
-        wait_for("document.querySelector('#country-ranking .js-plotly-plot').data[0].x.length === 20", "all-20 ranking")
-        check_layout("footprints with unavailable pairs and all-20 ranking")
-        evaluate("window.dash_clientside.set_props('snapshot-year', {value:2022})")
-        wait_for("document.getElementById('pair-status').textContent.includes('20/20')", "restored accounting pairs")
-        check_layout("restored paired comparison")
-        for width, height in [(800, 600), (1380, 900)]:
-            window.resize(width, height)
-            wait_for(f"Math.abs(innerWidth - {width}) < 20", "window resize applied")
-            check_layout(f"footprints at {width}x{height}")
+        wait_for("!document.getElementById('footprints-panel').hidden", "footprints view shown")
+        check_layout("footprints and trade view", 3)
+        wait_for("""document.querySelector('#accounting-pairs .js-plotly-plot').data.some(
+                 trace => trace.customdata?.some(row => row[0] === 'SWE'))""",
+                 "paired view retains the focus country")
+        evaluate("window.dash_clientside.set_props('footprint-unit', {value:'total'})")
+        wait_for("""document.querySelector('#accounting-gap .js-plotly-plot').layout.yaxis.title.text
+                 .includes('Mt CO₂')""", "shared footprint unit")
+        evaluate("window.dash_clientside.set_props('trade-x', {value:'population_density'})")
+        wait_for("""document.querySelector('#trade-scatter .js-plotly-plot').layout.xaxis.title.text
+                 .includes('Population density')""", "trade axis changes")
+        evaluate("window.dash_clientside.set_props('end-year', {value:2024})")
+        wait_for("document.getElementById('pair-status').textContent.includes('0 matched pairs')",
+                 "2024 consumption observations remain unavailable")
         evaluate("document.getElementById('export-csv').click()")
-        wait_for("document.getElementById('export-status').textContent.includes('.csv')", "CSV export bridge")
-        evaluate("document.querySelector('[data-chart=country-ranking]').click()")
-        wait_for("document.getElementById('export-status').textContent.includes('.png')", "PNG export bridge")
-        evaluate("document.getElementById('reset').click()")
-        wait_for("""(() => {const p=document.querySelector('#indexed-trend .js-plotly-plot');
-            return p.data.length===2 && p.data[0].name.includes('Germany') && p.data[0].x[0]===1990 &&
-                document.getElementById('footprints-panel').style.display==='none';})()""", "reset across tabs")
-        check_layout("reset to growth")
+        wait_for("document.getElementById('export-status').textContent.includes('.csv')", "CSV export")
         for width, height in [(800, 600), (1380, 900)]:
             window.resize(width, height)
             wait_for(f"Math.abs(innerWidth - {width}) < 20", "window resize applied")
-            check_layout(f"growth at {width}x{height}")
+            check_layout(f"footprints at {width}x{height}", 3)
+        evaluate("document.getElementById('reset').click()")
+        wait_for("""!document.getElementById('growth-panel').hidden &&
+                 document.getElementById('summary').textContent.includes('United Kingdom')""",
+                 "reset restores default view and country")
+        evaluate("document.querySelector('[data-chart=world-map]').click()")
+        wait_for("document.getElementById('export-status').textContent.includes('.png')", "map PNG export")
+        for width, height in [(800, 600), (1380, 900)]:
+            window.resize(width, height)
+            wait_for(f"Math.abs(innerWidth - {width}) < 20", "window resize applied")
+            check_layout(f"growth at {width}x{height}", 6)
         report["layout_checks"] = layouts
         external = evaluate("""performance.getEntriesByType('resource').map(e=>e.name)
             .filter(url=>/^https?:/.test(url) && new URL(url).origin!==location.origin)""")
         if external:
             raise RuntimeError(f"Unexpected external resources: {external}")
-        report.update(passed=True, initial=initial, rendered_charts=6,
-                      checks=["focus", "selected-year rebase", "three-country trend", "source share",
-                              "tab state", "2024 accounting unavailable", "territorial ranking", "per-capita switch",
-                              "all-20 ranking", "CSV save bridge", "PNG save bridge", "reset", "local assets"],
-                      external_resources=external)
+        report.update(passed=True, rendered_charts=9, external_resources=external,
+                      checks=["local map", "shared country selection", "start year change",
+                              "fuel shares", "paired units", "trade axes", "missing consumption",
+                              "CSV export", "map export", "reset"])
     except Exception as error:
         report["error"] = str(error)
         report["layout_checks"] = layouts

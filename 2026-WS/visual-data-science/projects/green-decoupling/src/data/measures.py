@@ -1,4 +1,4 @@
-"""Approved Q1/Q3 measures; no imputation or substitution of observation years."""
+"""Country-year measures using the requested years and observed values."""
 
 import math
 
@@ -37,23 +37,28 @@ def decoupling_label(gdp_change: float, co2_change: float) -> str:
 
 
 def endpoint_changes(table: pd.DataFrame, start_year: int, end_year: int) -> pd.DataFrame:
-    """Keep every cohort member, including those without both exact endpoints."""
+    """Keep every country, including those without both exact endpoints."""
     _period(start_year, end_year)
     if table.duplicated(["iso_code", "year"]).any():
         raise ValueError("Duplicate country-year keys")
-    rows = []
-    for iso, group in table.groupby("iso_code", sort=False):
-        yearly = group.set_index("year")
-        row = {"iso_code": iso, "country": group.iloc[0]["country"],
-               "start_year": start_year, "end_year": end_year}
-        for metric in ("gdp", "co2"):
-            start = yearly.at[start_year, metric] if start_year in yearly.index else float("nan")
-            end = yearly.at[end_year, metric] if end_year in yearly.index else float("nan")
-            row[f"{metric}_change_pct"] = percentage_change(start, end)
-        row["q1_available"] = all(math.isfinite(row[f"{m}_change_pct"]) for m in ("gdp", "co2"))
-        row["decoupling"] = decoupling_label(row["gdp_change_pct"], row["co2_change_pct"])
-        rows.append(row)
-    return pd.DataFrame(rows)
+    metrics = ["gdp", "co2", "consumption_co2"]
+    countries = table[["iso_code", "country"]].drop_duplicates("iso_code").set_index("iso_code")
+    start = table.loc[table.year.eq(start_year)].set_index("iso_code")[metrics].reindex(countries.index)
+    end = table.loc[table.year.eq(end_year)].set_index("iso_code")[metrics].reindex(countries.index)
+    result = countries.assign(start_year=start_year, end_year=end_year)
+    for metric in metrics:
+        result[f"{metric}_change_pct"] = [
+            percentage_change(first, last) for first, last in zip(start[metric], end[metric])
+        ]
+    result["accounting_gap_change_mt"] = (
+        (end["consumption_co2"] - end["co2"]) - (start["consumption_co2"] - start["co2"])
+    )
+    result["q1_available"] = result[["gdp_change_pct", "co2_change_pct"]].notna().all(axis=1)
+    result["decoupling"] = [
+        decoupling_label(gdp, co2)
+        for gdp, co2 in zip(result["gdp_change_pct"], result["co2_change_pct"])
+    ]
+    return result.reset_index()
 
 
 def indexed_trends(table: pd.DataFrame, metric: str, start_year: int, end_year: int) -> pd.DataFrame:
@@ -70,24 +75,18 @@ def indexed_trends(table: pd.DataFrame, metric: str, start_year: int, end_year: 
             valid = valid_base and pd.notna(value) and math.isfinite(value) and value >= 0
             rows.append({"iso_code": iso, "country": group.iloc[0]["country"],
                          "year": year, "metric": metric, "baseline_year": start_year,
-                         "index": 100 * value / baseline if valid else float("nan")})
+                         "index": 100 * (value / baseline) if valid else float("nan")})
     return pd.DataFrame(rows)
 
 
-def matched_rankings(table: pd.DataFrame, year: int) -> pd.DataFrame:
-    """Q3: both rankings use the same eligible cohort and exact selected year.
-
-    Missing members remain in the result with null ranks. Ties share a rank.
-    """
-    if table.duplicated(["iso_code", "year"]).any():
-        raise ValueError("Duplicate country-year keys")
-    cohort = table[["iso_code", "country"]].drop_duplicates("iso_code")
-    snapshot = table.loc[table.year.eq(year), ["iso_code", "co2", "co2_per_capita"]]
-    result = cohort.merge(snapshot, on="iso_code", how="left", validate="one_to_one")
-    result["year"] = year
-    result["q3_available"] = result[["co2", "co2_per_capita"]].notna().all(axis=1)
-    for metric in ("co2", "co2_per_capita"):
-        result[f"{metric}_rank"] = result[metric].where(result.q3_available).rank(
-            ascending=False, method="min"
-        ).astype("Int64")
-    return result
+def intensity_changes(table: pd.DataFrame, start_year: int, end_year: int) -> pd.DataFrame:
+    """Rank the change in territorial CO₂ per unit of estimated real GDP."""
+    _period(start_year, end_year)
+    start = table.loc[table.year.eq(start_year), ["iso_code", "country", "carbon_intensity"]]
+    end = table.loc[table.year.eq(end_year), ["iso_code", "carbon_intensity"]]
+    pairs = start.merge(end, on="iso_code", suffixes=("_start", "_end"), validate="one_to_one")
+    pairs["change_pct"] = [
+        percentage_change(first, last)
+        for first, last in zip(pairs.carbon_intensity_start, pairs.carbon_intensity_end)
+    ]
+    return pairs.dropna(subset=["change_pct"]).sort_values(["change_pct", "iso_code"])
