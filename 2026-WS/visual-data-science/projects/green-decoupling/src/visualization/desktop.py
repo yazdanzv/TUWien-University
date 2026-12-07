@@ -233,8 +233,9 @@ def main():
     bridge = SaveBridge(args.smoke_report.parent / "smoke-exports" if args.smoke_report else None)
     with local_server(create_app()) as url:
         window = webview.create_window("Green Decoupling", url, width=1380, height=900,
-                                       min_size=(800, 600), js_api=bridge)
+                                       min_size=(800, 600))
         bridge.window = window
+        window.expose(bridge.save_file)
         gui = "edgechromium" if sys.platform == "win32" else None
         if args.smoke_report:
             webview.start(check_desktop_interaction, (window, args.smoke_report), gui=gui)
